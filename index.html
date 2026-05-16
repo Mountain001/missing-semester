@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Missing Semester · CS 教育缺失的一课</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 顶部导航 -->
+        <header>
+            <nav>
+                <a href="#" class="logo" @click.prevent="goHome">
+                    <span>MS</span> <span class="logo-text">Missing Semester</span>
+                </a>
+                <button class="nav-toggle" @click="navOpen = !navOpen">☰</button>
+                <ul class="nav-links" :class="{ open: navOpen }">
+                    <li><a href="#" @click.prevent="goHome" :class="{ active: page === 'home' }">首页</a></li>
+                    <li><a href="#" @click.prevent="goYear('2019')" :class="{ active: page === 'year' && currentYear === '2019' }">2019</a></li>
+                    <li><a href="#" @click.prevent="goYear('2020')" :class="{ active: page === 'year' && currentYear === '2020' }">2020</a></li>
+                    <li><a href="#" @click.prevent="goYear('2026')" :class="{ active: page === 'year' && currentYear === '2026' }">2026</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <!-- 搜索栏 -->
+        <div class="search-bar" v-if="page !== 'lecture'">
+            <input
+                type="text"
+                v-model="searchQuery"
+                placeholder="搜索课程内容..."
+                @input="onSearch"
+            />
+        </div>
+
+        <!-- 首页 -->
+        <main class="container" v-if="page === 'home'">
+            <section class="hero">
+                <h1>计算机教育缺失的一课</h1>
+                <p>The Missing Semester of Your CS Education</p>
+                <p class="hero-sub">MIT 课程 · 掌握命令行、编辑器、版本控制等核心工具</p>
+            </section>
+
+            <section class="featured">
+                <div class="section-title">课程概况</div>
+                <div class="about-cards">
+                    <div class="about-card" v-for="y in years" :key="y.year" @click="goYear(y.year)">
+                        <div class="about-card-icon">{{ y.icon }}</div>
+                        <h3>{{ y.year }} 课程</h3>
+                        <p>{{ y.count }} 讲</p>
+                        <span class="card-link">查看详情 →</span>
+                    </div>
+                </div>
+            </section>
+
+            <section v-if="searchResults.length > 0">
+                <div class="section-title">搜索结果</div>
+                <div class="post-grid">
+                    <div class="post-card" v-for="r in searchResults" :key="r.id" @click="goLecture(r.year, r.id)">
+                        <div class="post-card-body">
+                            <div class="post-card-tags">
+                                <span>{{ r.year }}</span>
+                            </div>
+                            <h3>{{ r.title }}</h3>
+                            <p class="excerpt" v-html="r.excerpt"></p>
+                            <div class="meta">
+                                <span>{{ r.presenter }}</span>
+                                <span>{{ r.date }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 年份页面 -->
+        <main class="container" v-if="page === 'year'">
+            <div class="page-header">
+                <button class="btn-back" @click="goHome">← 返回首页</button>
+                <h1>{{ currentYear }} 年课程</h1>
+                <p>{{ yearData.length }} 讲 · MIT IAP {{ currentYear }}</p>
+            </div>
+
+            <div class="lecture-list">
+                <div class="lecture-item" v-for="lec in filteredLectures" :key="lec.id" @click="goLecture(currentYear, lec.id)">
+                    <div class="lecture-icon">{{ lec.icon || '📖' }}</div>
+                    <div class="lecture-info">
+                        <h3>{{ lec.title }}</h3>
+                        <div class="lecture-meta">
+                            <span>👤 {{ lec.presenter }}</span>
+                            <span>📅 {{ formatDate(lec.date) }}</span>
+                            <span v-if="lec.video">🎬 有视频</span>
+                        </div>
+                        <p class="lecture-desc" v-if="lec.description">{{ lec.description }}</p>
+                    </div>
+                    <div class="lecture-arrow">→</div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 课程详情页 -->
+        <main class="container" v-if="page === 'lecture'">
+            <div class="lecture-detail">
+                <button class="btn-back" @click="goYear(currentYear)">← 返回 {{ currentYear }} 课程列表</button>
+
+                <div class="lecture-header">
+                    <h1>{{ currentLecture.title }}</h1>
+                    <div class="lecture-header-meta">
+                        <span>👤 {{ currentLecture.presenter }}</span>
+                        <span>📅 {{ formatDate(currentLecture.date) }}</span>
+                        <span v-if="currentLecture.readTime">📖 {{ currentLecture.readTime }} 分钟阅读</span>
+                    </div>
+                </div>
+
+                <div class="lecture-content" v-html="renderedContent"></div>
+            </div>
+        </main>
+
+        <!-- 页脚 -->
+        <footer>
+            <p>
+                <a href="https://missing.csail.mit.edu" target="_blank">Missing Semester</a> ·
+                MIT CSAIL ·
+                <a href="https://github.com/missing-semester" target="_blank">GitHub</a>
+            </p>
+            <p class="footer-license">Licensed under CC BY-NC-SA</p>
+        </footer>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
